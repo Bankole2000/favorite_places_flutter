@@ -6,11 +6,25 @@ import 'package:favorite_places/widgets/places_list.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-class PlacesScreen extends ConsumerWidget {
+class PlacesScreen extends ConsumerStatefulWidget {
   const PlacesScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ConsumerStatefulWidget> createState() => _PlacesScreenState();
+}
+
+class _PlacesScreenState extends ConsumerState<PlacesScreen> {
+  late Future<void> _placesFuture;
+
+  @override
+  void initState() {
+    // TODO: implement initState
+    super.initState();
+    _placesFuture = ref.read(favoritePlacesProvider.notifier).loadPlaces();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     void addItem() async {
       final updatedItem = await Navigator.of(
         context,
@@ -29,7 +43,13 @@ class PlacesScreen extends ConsumerWidget {
         backgroundColor: Colors.black,
         actions: [IconButton(onPressed: addItem, icon: const Icon(Icons.add))],
       ),
-      body: PlacesList(places: favoritePlaces),
+      body: FutureBuilder(
+        future: _placesFuture,
+        builder: (ctx, snapshot) =>
+            snapshot.connectionState == ConnectionState.waiting
+            ? const Center(child: CircularProgressIndicator())
+            : PlacesList(places: favoritePlaces),
+      ),
     );
   }
 }

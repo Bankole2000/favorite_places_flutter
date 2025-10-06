@@ -24,9 +24,12 @@ class PlaceListItem extends ConsumerWidget {
     return ListTile(
       // isThreeLine: true,
       contentPadding: EdgeInsets.all(12),
-      leading: CircleAvatar(
-        radius: 26,
-        backgroundImage: FileImage(place.image),
+      leading: Hero(
+        tag: place.id,
+        child: CircleAvatar(
+          radius: 26,
+          backgroundImage: FileImage(place.image),
+        ),
       ),
       visualDensity: VisualDensity(),
       key: ValueKey(place.id),

@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'package:favorite_places/screens/places.dart';
 import 'package:flutter/material.dart';
 // import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 // import 'package:camera/camera.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 final colorScheme = ColorScheme.fromSeed(
   brightness: Brightness.dark,
@@ -22,8 +24,15 @@ final theme = ThemeData().copyWith(
   ),
 );
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+    // Initialize FFI for desktop
+    sqfliteFfiInit();
+    databaseFactory = databaseFactoryFfi;
+  }
+
   runApp(const ProviderScope(child: MyApp()));
 }
 

@@ -1,5 +1,7 @@
 import 'dart:io';
 import 'dart:convert';
+import 'package:favorite_places/screens/map.dart';
+import 'package:favorite_places/utils/map_color_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -117,8 +119,14 @@ class _LocationInputState extends ConsumerState<LocationInput> {
       lat = locationData.latitude;
       lng = locationData.longitude;
     }
+    if (lat != null && lng != null) {
+      saveLocation(lat!, lng!);
+    }
+  }
+
+  void saveLocation(double latitude, double longitude) async {
     final url = Uri.parse(
-      'https://nominatim.openstreetmap.org/reverse?lat=$lat&lon=$lng&format=json',
+      'https://nominatim.openstreetmap.org/reverse?lat=$latitude&lon=$longitude&format=json',
     );
     print(url);
     final response = await http.get(
@@ -143,6 +151,24 @@ class _LocationInputState extends ConsumerState<LocationInput> {
     widget.onPickLocation(_pickedLocation!);
   }
 
+  void _selectOnMap() async {
+    final pickedLocation = await Navigator.of(context).push<LatLng>(
+      MaterialPageRoute(
+        builder: (ctx) => MapScreen(
+          location:
+              _pickedLocation ??
+              PlaceLocation(latitude: 37.422, longitude: -122.084, address: ''),
+        ),
+      ),
+    );
+    if (pickedLocation == null) return;
+    setState(() {
+      _isGettingLocation = true;
+    });
+
+    saveLocation(pickedLocation.latitude, pickedLocation.longitude);
+  }
+
   @override
   Widget build(BuildContext context) {
     Widget previewContent = Text(
@@ -158,34 +184,47 @@ class _LocationInputState extends ConsumerState<LocationInput> {
     }
 
     if (_pickedLocation != null) {
-      previewContent = FlutterMap(
-        options: MapOptions(
-          initialCenter: LatLng(
-            _pickedLocation!.latitude,
-            _pickedLocation!.longitude,
+      previewContent = Hero(
+        tag: 'mapHero',
+        child: FlutterMap(
+          options: MapOptions(
+            initialCenter: LatLng(
+              _pickedLocation!.latitude,
+              _pickedLocation!.longitude,
+            ),
+            initialZoom: 16,
+            interactionOptions: InteractionOptions(
+              flags: ~InteractiveFlag.doubleTapZoom,
+            ),
           ),
-          initialZoom: 9.2,
-          interactionOptions: InteractionOptions(
-            flags: ~InteractiveFlag.doubleTapZoom,
-          ),
-        ),
-        children: [
-          TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-            userAgentPackageName: 'dev.fleaflet.flutter_map.example',
-          ),
-          MarkerLayer(
-            markers: [
-              Marker(
-                point: LatLng(
-                  _pickedLocation!.latitude,
-                  _pickedLocation!.longitude,
+          children: [
+            ColorFiltered(
+              colorFilter: ColorFilter.matrix(
+                colorAdjustMatrix(
+                  saturation: 1.4,
+                  brightness: -0.05,
+                  contrast: 1.4,
+                  luminance: -0.04,
                 ),
-                child: Icon(Icons.location_pin, size: 30, color: Colors.red),
               ),
-            ],
-          ),
-        ],
+              child: TileLayer(
+                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                userAgentPackageName: 'dev.fleaflet.flutter_map.example',
+              ),
+            ),
+            MarkerLayer(
+              markers: [
+                Marker(
+                  point: LatLng(
+                    _pickedLocation!.latitude,
+                    _pickedLocation!.longitude,
+                  ),
+                  child: Icon(Icons.location_pin, size: 30, color: Colors.red),
+                ),
+              ],
+            ),
+          ],
+        ),
       );
     }
     return Column(
@@ -212,7 +251,7 @@ class _LocationInputState extends ConsumerState<LocationInput> {
               label: const Text('Get Current Location'),
             ),
             TextButton.icon(
-              onPressed: () {},
+              onPressed: _selectOnMap,
               icon: const Icon(Icons.map),
               label: const Text('Select on Map'),
             ),

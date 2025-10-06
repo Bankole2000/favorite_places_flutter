@@ -195,12 +195,8 @@ class _ImageInputState extends ConsumerState<ImageInput> {
           _takePicture();
         }
       },
-      label: _isLoading
-          ? const Text('Loading...')
-          : _error != null
-          ? Text(_error!)
-          : const Text('Take Picture'),
-      icon: const Icon(Icons.camera),
+      label: const Text('Take Picture'),
+      icon: _isLoading ? const Icon(Icons.camera) : const Icon(Icons.camera),
     );
 
     if (_selectedImage != null) {

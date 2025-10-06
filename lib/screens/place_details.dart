@@ -1,3 +1,4 @@
+import 'package:favorite_places/screens/map.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:favorite_places/models/place.dart';
@@ -15,11 +16,14 @@ class PlaceDetailsScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(place.title), backgroundColor: Colors.black),
       body: Stack(
         children: [
-          Image.file(
-            place.image,
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
+          Hero(
+            tag: place.id,
+            child: Image.file(
+              place.image,
+              fit: BoxFit.cover,
+              width: double.infinity,
+              height: double.infinity,
+            ),
           ),
           Positioned(
             bottom: 0,
@@ -27,46 +31,65 @@ class PlaceDetailsScreen extends ConsumerWidget {
             right: 0,
             child: Column(
               children: [
-                CircleAvatar(
-                  radius: 70,
-                  child: ClipOval(
-                    child: SizedBox(
-                      width: 70 * 2,
-                      height: 70 * 2,
-                      child: FlutterMap(
-                        options: MapOptions(
-                          initialCenter: LatLng(
-                            place.location.latitude,
-                            place.location.longitude,
-                          ),
-                          initialZoom: 9.2,
-                          interactionOptions: InteractionOptions(
-                            flags: ~InteractiveFlag.none,
-                          ),
+                GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => MapScreen(
+                          location: place.location,
+                          isSelecting: false,
                         ),
-                        children: [
-                          TileLayer(
-                            urlTemplate:
-                                'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                            userAgentPackageName:
-                                'dev.fleaflet.flutter_map.example',
-                          ),
-                          MarkerLayer(
-                            markers: [
-                              Marker(
-                                point: LatLng(
+                      ),
+                    );
+                  },
+                  behavior: HitTestBehavior.translucent,
+                  child: CircleAvatar(
+                    radius: 70,
+                    child: ClipOval(
+                      child: SizedBox(
+                        width: 70 * 2,
+                        height: 70 * 2,
+                        child: IgnorePointer(
+                          ignoring: true,
+                          child: Hero(
+                            tag: 'mapHero',
+                            child: FlutterMap(
+                              options: MapOptions(
+                                initialCenter: LatLng(
                                   place.location.latitude,
                                   place.location.longitude,
                                 ),
-                                child: Icon(
-                                  Icons.location_pin,
-                                  size: 30,
-                                  color: Colors.red,
+                                initialZoom: 16,
+                                interactionOptions: InteractionOptions(
+                                  flags: InteractiveFlag.none,
                                 ),
                               ),
-                            ],
+                              children: [
+                                TileLayer(
+                                  urlTemplate:
+                                      'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                                  userAgentPackageName:
+                                      'dev.fleaflet.flutter_map.example',
+                                ),
+                                MarkerLayer(
+                                  markers: [
+                                    Marker(
+                                      point: LatLng(
+                                        place.location.latitude,
+                                        place.location.longitude,
+                                      ),
+                                      child: Icon(
+                                        Icons.location_pin,
+                                        size: 30,
+                                        color: Colors.red,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
-                        ],
+                        ),
                       ),
                     ),
                   ),

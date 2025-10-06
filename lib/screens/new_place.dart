@@ -42,24 +42,24 @@ class _NewPlaceScreenState extends ConsumerState<NewPlaceScreen> {
     }
     if (_formKey.currentState!.validate()) {
       _formKey.currentState!.save();
+      if (_id.isEmpty) {
+        ref
+            .read(favoritePlacesProvider.notifier)
+            .addPlace(enteredTitle, _selectedImage!, _enteredPlaceLocation!);
+      } else {
+        ref
+            .read(favoritePlacesProvider.notifier)
+            .updatePlace(
+              Place(
+                enteredTitle,
+                id: _id,
+                image: _selectedImage!,
+                location: _enteredPlaceLocation!,
+              ),
+            );
+      }
+      Navigator.of(context).pop();
     }
-    if (_id.isEmpty) {
-      ref
-          .read(favoritePlacesProvider.notifier)
-          .addPlace(enteredTitle, _selectedImage!, _enteredPlaceLocation!);
-    } else {
-      ref
-          .read(favoritePlacesProvider.notifier)
-          .updatePlace(
-            Place(
-              enteredTitle,
-              id: _id,
-              image: _selectedImage!,
-              location: _enteredPlaceLocation!,
-            ),
-          );
-    }
-    Navigator.of(context).pop();
   }
 
   @override
